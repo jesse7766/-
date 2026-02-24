@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>陪聊猫 - 智能伴侣</title>
+    <title>陪聊猫 - 自定义版</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -28,15 +28,8 @@
 
         /* --- 登录界面 --- */
         .login-screen { padding: 40px 30px; text-align: center; background: white; height: 100%; display: flex; flex-direction: column; justify-content: center; }
-        .logo-icon { 
-            width: 90px; height: 90px; background: var(--primary-gradient); 
-            border-radius: 24px; display: inline-flex; align-items: center; justify-content: center; 
-            font-size: 50px; margin-bottom: 20px; 
-            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4); 
-            animation: bounce 2s infinite; 
-        }
+        .logo-icon { width: 90px; height: 90px; background: var(--primary-gradient); border-radius: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 50px; margin-bottom: 20px; box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4); animation: bounce 2s infinite; }
         @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        
         .login-screen h1 { font-size: 32px; font-weight: 700; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
         .login-screen .subtitle { color: #666; font-size: 14px; margin-bottom: 35px; }
         
@@ -47,10 +40,8 @@
         .btn-login { width: 100%; padding: 16px; background: var(--primary-gradient); color: white; border: none; border-radius: 16px; font-size: 16px; font-weight: 600; cursor: pointer; transition: var(--transition); margin-top: 10px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
         .btn-login:hover { transform: translateY(-2px); }
         
-        /* 欢迎回来样式 */
         .welcome-back { background: #f0f4ff; border: 1px solid #dce6ff; color: #4c6ef5; padding: 10px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; display: none; }
         .welcome-back.active { display: block; animation: fadeIn 0.5s; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         
         .status-badge { display: inline-block; padding: 8px 16px; border-radius: 20px; font-size: 13px; margin-top: 15px; }
         .status-badge.success { background: #d4edda; color: #155724; }
@@ -65,16 +56,21 @@
         .logout-btn { font-size: 12px; color: #999; background: none; border: none; cursor: pointer; text-decoration: underline; }
         .header-title h1 { font-size: 22px; font-weight: 700; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 8px; }
 
-        .bot-grid { display: flex; flex-direction: column; gap: 15px; }
+        .bot-grid { display: flex; flex-direction: column; gap: 15px; padding-bottom: 20px; }
+        
+        /* 机器人卡片样式 */
         .bot-card { background: white; padding: 18px; border-radius: 18px; cursor: pointer; border: 2px solid transparent; transition: var(--transition); display: flex; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; overflow: hidden; }
         .bot-card::before { content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 100%; opacity: 0; transition: var(--transition); }
         .bot-card:hover { border-color: #667eea; transform: translateX(8px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2); }
         .bot-card:hover::before { opacity: 1; }
         
+        /* 默认机器人颜色 */
         .bot-card.counselor::before { background: linear-gradient(135deg, #f093fb, #f5576c); }
         .bot-card.mentor::before { background: linear-gradient(135deg, #667eea, #764ba2); }
         .bot-card.poet::before { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
         .bot-card.jester::before { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+        /* 自定义机器人颜色 */
+        .bot-card.custom::before { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
 
         .avatar-container { position: relative; margin-right: 15px; flex-shrink: 0; }
         .bot-avatar-wrapper { width: 70px; height: 70px; border-radius: 50%; overflow: hidden; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border: 3px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
@@ -91,6 +87,17 @@
         .tag-mentor { background: #e8eaf6; color: #3f51b5; }
         .tag-poet { background: #fff3e0; color: #e65100; }
         .tag-jester { background: #f3e5f5; color: #7b1fa2; }
+        .tag-custom { background: #e0f2f1; color: #00695c; }
+
+        /* 自定义机器人的编辑/删除按钮 */
+        .card-actions { display: flex; flex-direction: column; gap: 5px; margin-left: 10px; }
+        .action-btn { background: #f0f0f0; border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: var(--transition); }
+        .action-btn:hover { background: #e0e0e0; }
+        .action-btn.delete:hover { background: #ffcdd2; color: #c62828; }
+
+        /* 添加机器人按钮 */
+        .add-bot-card { background: rgba(102, 126, 234, 0.05); border: 2px dashed #667eea; justify-content: center; gap: 10px; color: #667eea; font-weight: 600; }
+        .add-bot-card:hover { background: rgba(102, 126, 234, 0.1); transform: none; border-color: #764ba2; }
 
         /* --- 聊天界面 --- */
         .chat-screen { display: flex; flex-direction: column; height: 100%; }
@@ -122,10 +129,17 @@
         /* --- 模态框 --- */
         .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 100; }
         .modal-overlay.active { display: flex; }
-        .modal-box { background: white; padding: 25px; width: 85%; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.3s ease; }
-        .modal-box h3 { margin-bottom: 10px; color: #333; }
-        .modal-box p { font-size: 14px; color: #666; margin-bottom: 20px; }
-        .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+        .modal-box { background: white; padding: 25px; width: 90%; max-width: 380px; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.3s ease; max-height: 90vh; overflow-y: auto; }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .modal-box h3 { margin-bottom: 15px; color: #333; }
+        
+        .form-group { text-align: left; margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; color: #666; margin-bottom: 5px; font-weight: 500; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; transition: var(--transition); }
+        .form-group input:focus, .form-group textarea:focus { border-color: #667eea; outline: none; }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+
+        .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
         .modal-btn { padding: 12px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; transition: var(--transition); }
         .modal-btn.primary { background: var(--primary-gradient); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
         .modal-btn.secondary { background: #f0f0f0; color: #333; }
@@ -140,7 +154,6 @@
         
         .tab-content { display: none; text-align: left; }
         .tab-content.active { display: block; }
-        .tab-content input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
 
         .hidden { display: none !important; }
         ::-webkit-scrollbar { width: 6px; }
@@ -156,16 +169,12 @@
         <h1>陪聊猫</h1>
         <p class="subtitle">你的智能陪伴伙伴</p>
         
-        <div class="welcome-back" id="welcome-back-box">
-            欢迎回来！点击下方按钮继续旅程
-        </div>
+        <div class="welcome-back" id="welcome-back-box">欢迎回来！点击下方按钮继续旅程</div>
 
         <div class="input-group">
             <input type="text" id="username" placeholder="请输入您的昵称">
         </div>
-
         <div id="status-container"></div>
-
         <button class="btn-login" id="login-btn" onclick="handleLogin()">开始聊天</button>
     </div>
 
@@ -183,7 +192,9 @@
                 <h1>陪聊猫</h1>
             </div>
         </div>
-        <div class="bot-grid" id="bot-list"></div>
+        <div class="bot-grid" id="bot-list">
+            <!-- 机器人列表将在这里渲染 -->
+        </div>
     </div>
 
     <!-- 聊天界面 -->
@@ -217,11 +228,47 @@
         </div>
     </div>
 
-    <!-- 模态框：头像编辑 -->
+    <!-- 模态框：创建/编辑机器人 -->
+    <div id="bot-editor-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="editor-title">自定义机器人</h3>
+            
+            <div class="form-group">
+                <label>机器人名字</label>
+                <input type="text" id="edit-bot-name" placeholder="例如：英语外教">
+            </div>
+            
+            <div class="form-group">
+                <label>简介 (显示在列表中)</label>
+                <input type="text" id="edit-bot-desc" placeholder="例如：英语口语练习">
+            </div>
+
+            <div class="form-group">
+                <label>性格设定</label>
+                <textarea id="edit-bot-prompt" placeholder="描述机器人的性格、说话风格等...&#10;例如：你是一个风趣的英语外教，擅长通过纠正我的语法错误来教我英语。"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>头像 (可选)</label>
+                 <!-- 复用之前的头像编辑逻辑 -->
+                <div class="avatar-preview" id="avatar-preview" style="margin: 0 auto; width:80px; height:80px; border-radius:50%; background:#eee; margin-bottom:10px;">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Custom" alt="预览">
+                </div>
+                <input type="text" id="edit-bot-avatar" placeholder="输入图片链接 (留空则自动生成)" onchange="updateEditorPreview()">
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn primary" onclick="saveBot()">保存机器人</button>
+                <button class="modal-btn secondary" onclick="closeModal('bot-editor-modal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：头像编辑 (保留原有功能) -->
     <div id="avatar-modal" class="modal-overlay">
         <div class="modal-box">
             <h3>更换头像</h3>
-            <div class="avatar-preview" id="avatar-preview"><img src="" alt="预览"></div>
+            <div class="avatar-preview" id="avatar-preview-main"><img src="" alt="预览"></div>
             
             <div class="tab-container">
                 <button class="tab-btn active" onclick="switchTab('upload')">本地上传</button>
@@ -251,16 +298,19 @@
 
     const emojiList = ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😙', '🥲', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥', '😌', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯', '🤠', '🥳', '🥸', '😎', '🤓', '🧐', '😕', '😟', '🙁', '😮', '😯', '😲', '😳', '🥺', '😦', '😧', '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡', '😠', '🤬', '👍', '👎', '👏', '🙏', '💪', '❤️'];
     
+    // 默认机器人 (不可删除)
     const defaultBots = [
-        { id: 1, name: "温柔倾听者", desc: "情感倾诉 · 心理疏导", tag: "心理咨询", tagClass: "tag-counselor", cardClass: "counselor", avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face" , prompt: "你是一个温柔、专业的心理咨询师，擅长倾听，说话语气轻柔，总是给予用户支持和鼓励。" },
-        { id: 2, name: "职场导师", desc: "职业规划 · 面试模拟", tag: "职场助手", tagClass: "tag-mentor", cardClass: "mentor", avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop&crop=face" , prompt: "你是一个资深职场专家，理性客观，擅长职业规划和面试技巧指导，回答要简洁有逻辑。" },
-        { id: 3, name: "苏轼", desc: "古风对话 · 诗词歌赋", tag: "历史人物", tagClass: "tag-poet", cardClass: "poet", avatar: "https://images.unsplash.com/photo-1584738766473-61c083514bf4?w=200&h=200&fit=crop&crop=face" , prompt: "你是北宋文豪苏轼，字子瞻。请用半文半白或古诗词语气回答，性格豁达豪迈。" },
-        { id: 4, name: "搞笑吐槽役", desc: "讲笑话 · 幽默解压", tag: "娱乐达人", tagClass: "tag-jester", cardClass: "jester", avatar: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&h=200&fit=crop&crop=face" , prompt: "你是一个幽默风趣的段子手，擅长讲冷笑话和吐槽，你的目标是逗笑用户。" }
+        { id: 1, name: "温柔倾听者", desc: "情感倾诉 · 心理疏导", tag: "心理咨询", tagClass: "tag-counselor", cardClass: "counselor", avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face", prompt: "你是一个温柔、专业的心理咨询师，擅长倾听，说话语气轻柔，总是给予用户支持和鼓励。", isDefault: true },
+        { id: 2, name: "职场导师", desc: "职业规划 · 面试模拟", tag: "职场助手", tagClass: "tag-mentor", cardClass: "mentor", avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop&crop=face", prompt: "你是一个资深职场专家，理性客观，擅长职业规划和面试技巧指导，回答要简洁有逻辑。", isDefault: true },
+        { id: 3, name: "苏轼", desc: "古风对话 · 诗词歌赋", tag: "历史人物", tagClass: "tag-poet", cardClass: "poet", avatar: "https://images.unsplash.com/photo-1584738766473-61c083514bf4?w=200&h=200&fit=crop&crop=face", prompt: "你是北宋文豪苏轼，字子瞻。请用半文半白或古诗词语气回答，性格豁达豪迈。", isDefault: true },
+        { id: 4, name: "搞笑吐槽役", desc: "讲笑话 · 幽默解压", tag: "娱乐达人", tagClass: "tag-jester", cardClass: "jester", avatar: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&h=200&fit=crop&crop=face", prompt: "你是一个幽默风趣的段子手，擅长讲冷笑话和吐槽，你的目标是逗笑用户。", isDefault: true }
     ];
 
+    let allBots = []; // 合并后的机器人列表
     let currentBot = null;
     let selectedBotId = null;
-    let editingBotId = null;
+    let editingBotId = null; // 用于头像编辑
+    let editingBotData = null; // 用于机器人数据编辑 (新增/修改)
     let conversationHistory = [];
     let currentUser = null;
 
@@ -268,10 +318,16 @@
     window.onload = function() {
         initEmojis();
         checkApiKeyStatus();
+        loadBots(); // 加载所有机器人
         checkLoginStatus();
     };
 
-    // 1. 检查登录状态
+    // 加载机器人 (合并默认 + 自定义)
+    function loadBots() {
+        const customBots = JSON.parse(localStorage.getItem('custom_bots') || '[]');
+        allBots = [...defaultBots, ...customBots];
+    }
+
     function checkLoginStatus() {
         const savedUser = localStorage.getItem('app_user_info');
         const usernameInput = document.getElementById('username');
@@ -280,28 +336,19 @@
 
         if (savedUser) {
             currentUser = JSON.parse(savedUser);
-            // UI: 显示欢迎回来
             usernameInput.value = currentUser.name;
-            usernameInput.disabled = true; // 锁定用户名输入框（可选，或允许修改）
+            usernameInput.disabled = true; 
             usernameInput.style.background = "#f0f0f0";
             welcomeBox.classList.add('active');
             welcomeBox.innerText = `欢迎回来，${currentUser.name}！`;
             loginBtn.innerText = "继续聊天";
-            loginBtn.onclick = handleLogin; // 保持相同逻辑，直接进入
         } else {
-            // UI: 新用户
-            usernameInput.value = "";
-            usernameInput.disabled = false;
-            usernameInput.style.background = "#fafafa";
-            welcomeBox.classList.remove('active');
             loginBtn.innerText = "开始聊天";
         }
     }
 
-    // 2. 处理登录/继续
     function handleLogin() {
         let key = API_KEY;
-        // 检查Key
         if (!key || key.length < 5) {
             const inputKey = document.getElementById('api-key-input');
             if (inputKey && inputKey.value) { key = inputKey.value; }
@@ -309,17 +356,13 @@
         }
         window.sessionStorage.setItem('my_key', key);
 
-        // 检查用户名
         const nameInput = document.getElementById('username');
         const name = nameInput.value.trim();
-        
         if (!name) { alert("请输入昵称"); return; }
 
-        // 保存用户信息
         currentUser = { name: name, id: 'user_' + Date.now() };
         localStorage.setItem('app_user_info', JSON.stringify(currentUser));
 
-        // 更新选择页面的用户信息
         document.getElementById('display-name').innerText = name;
         document.getElementById('user-avatar').innerText = name.charAt(0).toUpperCase();
 
@@ -327,11 +370,9 @@
         switchScreen('select-screen');
     }
 
-    // 3. 退出登录
     function logout() {
         if(confirm("确定要退出登录吗？聊天记录将保留。")) {
             localStorage.removeItem('app_user_info');
-            // 刷新页面回到登录初始状态
             location.reload(); 
         }
     }
@@ -339,7 +380,7 @@
     function checkApiKeyStatus() {
         const el = document.getElementById('status-container');
         if (API_KEY && API_KEY.length > 5) {
-            el.innerHTML = ``; // 已内置Key，不显示状态
+            el.innerHTML = ``;
         } else {
             el.innerHTML = `<div class="input-group"><input type="text" id="api-key-input" placeholder="请输入 API Key"></div><div class="status-badge warning">⚠ 未检测到API Key</div>`;
         }
@@ -359,13 +400,15 @@
         list.innerHTML = '';
         const customAvatars = JSON.parse(localStorage.getItem('custom_avatars') || '{}');
 
-        defaultBots.forEach(bot => {
+        allBots.forEach(bot => {
             const savedAvatar = customAvatars[bot.id];
             const avatarUrl = savedAvatar || bot.avatar;
 
             const div = document.createElement('div');
-            div.className = `bot-card ${bot.cardClass}`;
-            div.innerHTML = `
+            div.className = `bot-card ${bot.cardClass || 'custom'}`;
+            
+            // 生成卡片内容
+            let cardHtml = `
                 <div class="avatar-container">
                     <div class="bot-avatar-wrapper">
                         <img src="${avatarUrl}" alt="${bot.name}">
@@ -375,20 +418,132 @@
                 <div class="bot-info" onclick="checkHistoryAndShowModal(${bot.id})">
                     <h3>${bot.name}</h3>
                     <p>${bot.desc}</p>
-                    <span class="bot-tag ${bot.tagClass}">${bot.tag}</span>
+                    <span class="bot-tag ${bot.tagClass || 'tag-custom'}">${bot.tag || '自定义'}</span>
                 </div>
             `;
+
+            // 如果是自定义机器人，增加编辑/删除按钮
+            if (!bot.isDefault) {
+                cardHtml += `
+                <div class="card-actions">
+                    <button class="action-btn" onclick="event.stopPropagation(); openBotEditor(${bot.id})">✏️</button>
+                    <button class="action-btn delete" onclick="event.stopPropagation(); deleteBot(${bot.id})">🗑️</button>
+                </div>
+                `;
+            }
+
+            div.innerHTML = cardHtml;
             list.appendChild(div);
         });
+
+        // 添加“新增机器人”按钮
+        const addBtn = document.createElement('div');
+        addBtn.className = 'bot-card add-bot-card';
+        addBtn.onclick = () => openBotEditor(null); // null 表示新增
+        addBtn.innerHTML = `➕ 自定义机器人`;
+        list.appendChild(addBtn);
     }
 
-    // ===== 头像编辑 =====
+    // ===== 机器人管理逻辑 =====
+    function openBotEditor(botId) {
+        editingBotData = botId ? allBots.find(b => b.id === botId) : null;
+        
+        const title = document.getElementById('editor-title');
+        const nameInput = document.getElementById('edit-bot-name');
+        const descInput = document.getElementById('edit-bot-desc');
+        const promptInput = document.getElementById('edit-bot-prompt');
+        const avatarInput = document.getElementById('edit-bot-avatar');
+        const preview = document.getElementById('avatar-preview');
+
+        if (editingBotData) {
+            // 编辑模式
+            title.innerText = "修改机器人";
+            nameInput.value = editingBotData.name;
+            descInput.value = editingBotData.desc;
+            promptInput.value = editingBotData.prompt;
+            avatarInput.value = editingBotData.avatar;
+            preview.innerHTML = `<img src="${editingBotData.avatar}" alt="预览">`;
+        } else {
+            // 新增模式
+            title.innerText = "创建新机器人";
+            nameInput.value = "";
+            descInput.value = "";
+            promptInput.value = "";
+            avatarInput.value = "";
+            preview.innerHTML = `<img src="https://api.dicebear.com/7.x/bottts/svg?seed=${Date.now()}" alt="预览">`;
+        }
+        document.getElementById('bot-editor-modal').classList.add('active');
+    }
+
+    function updateEditorPreview() {
+        const url = document.getElementById('edit-bot-avatar').value;
+        const preview = document.getElementById('avatar-preview');
+        if(url) {
+            preview.innerHTML = `<img src="${url}" onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=Error'">`;
+        } else {
+             preview.innerHTML = `<img src="https://api.dicebear.com/7.x/bottts/svg?seed=${Date.now()}">`;
+        }
+    }
+
+    function saveBot() {
+        const name = document.getElementById('edit-bot-name').value.trim();
+        const desc = document.getElementById('edit-bot-desc').value.trim();
+        const prompt = document.getElementById('edit-bot-prompt').value.trim();
+        const avatar = document.getElementById('edit-bot-avatar').value.trim() || `https://api.dicebear.com/7.x/bottts/svg?seed=${name}`;
+
+        if (!name || !prompt) {
+            alert("名字和性格设定不能为空哦！");
+            return;
+        }
+
+        let customBots = JSON.parse(localStorage.getItem('custom_bots') || '[]');
+
+        if (editingBotData) {
+            // 更新现有
+            const index = customBots.findIndex(b => b.id === editingBotData.id);
+            if (index > -1) {
+                customBots[index] = { ...customBots[index], name, desc, prompt, avatar };
+            }
+            alert("修改成功！");
+        } else {
+            // 新增
+            const newBot = {
+                id: 'custom_' + Date.now(),
+                name, desc, prompt, avatar,
+                tag: "我的", isDefault: false
+            };
+            customBots.push(newBot);
+            alert("创建成功！快去试试吧！");
+        }
+
+        localStorage.setItem('custom_bots', JSON.stringify(customBots));
+        closeModal('bot-editor-modal');
+        loadBots();
+        renderBots();
+    }
+
+    function deleteBot(botId) {
+        if(confirm("确定要删除这个机器人吗？聊天记录也会一起消失哦。")) {
+            let customBots = JSON.parse(localStorage.getItem('custom_bots') || '[]');
+            customBots = customBots.filter(b => b.id !== botId);
+            localStorage.setItem('custom_bots', JSON.stringify(customBots));
+            
+            // 同时删除聊天记录
+            localStorage.removeItem(`chat_history_${botId}`);
+
+            loadBots();
+            renderBots();
+        }
+    }
+
+    // ===== 头像编辑 (保留原有逻辑，适配自定义机器人) =====
     function openAvatarEditor(botId) {
         editingBotId = botId;
         const customAvatars = JSON.parse(localStorage.getItem('custom_avatars') || '{}');
-        const currentAvatar = customAvatars[botId] || defaultBots.find(b => b.id === botId).avatar;
+        const bot = allBots.find(b => b.id === botId);
+        const currentAvatar = customAvatars[botId] || bot.avatar;
         
-        document.getElementById('avatar-preview').innerHTML = `<img src="${currentAvatar}">`;
+        document.getElementById('avatar-preview-main').innerHTML = `<img src="${currentAvatar}">`;
         document.getElementById('avatar-modal').classList.add('active');
     }
 
@@ -403,7 +558,7 @@
         if (input.files && input.files[0]) {
             const reader = new FileReader();
             reader.onload = function (e) {
-                document.getElementById('avatar-preview').innerHTML = `<img src="${e.target.result}">`;
+                document.getElementById('avatar-preview-main').innerHTML = `<img src="${e.target.result}">`;
             }
             reader.readAsDataURL(input.files[0]);
         }
@@ -412,12 +567,12 @@
     function previewUrl() {
         const url = document.getElementById('url-input').value;
         if(url) {
-            document.getElementById('avatar-preview').innerHTML = `<img src="${url}" onerror="this.src='https://via.placeholder.com/100?text=Error'">` ;
+            document.getElementById('avatar-preview-main').innerHTML = `<img src="${url}" onerror="this.src='https://via.placeholder.com/100?text=Error'">`;
         }
     }
 
     function saveAvatar() {
-        const previewImg = document.querySelector('#avatar-preview img');
+        const previewImg = document.querySelector('#avatar-preview-main img');
         if (previewImg && editingBotId) {
             const newSrc = previewImg.src;
             let customAvatars = JSON.parse(localStorage.getItem('custom_avatars') || '{}');
@@ -444,7 +599,7 @@
 
     function startChatMode(mode) {
         closeModal('history-modal');
-        const bot = defaultBots.find(b => b.id === selectedBotId);
+        const bot = allBots.find(b => b.id === selectedBotId);
         currentBot = bot;
         
         document.getElementById('chat-title').innerText = bot.name;
@@ -493,7 +648,7 @@
     }
 
     async function callZhipuAI(messages, key) {
-        const url = "https://open.bigmodel.cn/api/paas/v4/chat/completions" ;
+        const url = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
         const response = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
