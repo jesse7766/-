@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 陪聊伴侣 - 优化版</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>陪聊猫 - 智能伴侣</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -12,459 +12,139 @@
             --card-shadow: 0 10px 40px rgba(0,0,0,0.1);
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
             background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px;
         }
-
-        /* 主容器 */
         .app-container {
-            width: 100%;
-            max-width: 420px;
-            height: 85vh;
-            max-height: 750px;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 24px;
-            box-shadow: var(--card-shadow);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            position: relative;
-            border: 1px solid rgba(255,255,255,0.5);
+            width: 100%; max-width: 420px; height: 85vh; max-height: 750px;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px);
+            border-radius: 24px; box-shadow: var(--card-shadow);
+            display: flex; flex-direction: column; overflow: hidden;
+            position: relative; border: 1px solid rgba(255,255,255,0.5);
         }
 
-        /* ===== 登录界面 ===== */
-        .login-screen {
-            padding: 40px 30px;
-            text-align: center;
-            background: white;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
+        /* --- 登录界面 --- */
+        .login-screen { padding: 40px 30px; text-align: center; background: white; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+        .logo-icon { 
+            width: 90px; height: 90px; background: var(--primary-gradient); 
+            border-radius: 24px; display: inline-flex; align-items: center; justify-content: center; 
+            font-size: 50px; margin-bottom: 20px; 
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4); 
+            animation: bounce 2s infinite; 
         }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .login-screen h1 { font-size: 32px; font-weight: 700; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+        .login-screen .subtitle { color: #666; font-size: 14px; margin-bottom: 35px; }
+        
+        .input-group { margin-bottom: 15px; position: relative; }
+        .input-group input { width: 100%; padding: 16px 20px; border: 2px solid #e8e8e8; border-radius: 16px; font-size: 15px; transition: var(--transition); background: #fafafa; }
+        .input-group input:focus { outline: none; border-color: #667eea; background: white; box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1); }
+        
+        .btn-login { width: 100%; padding: 16px; background: var(--primary-gradient); color: white; border: none; border-radius: 16px; font-size: 16px; font-weight: 600; cursor: pointer; transition: var(--transition); margin-top: 10px; box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); }
+        .btn-login:hover { transform: translateY(-2px); }
+        
+        /* 欢迎回来样式 */
+        .welcome-back { background: #f0f4ff; border: 1px solid #dce6ff; color: #4c6ef5; padding: 10px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; display: none; }
+        .welcome-back.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .status-badge { display: inline-block; padding: 8px 16px; border-radius: 20px; font-size: 13px; margin-top: 15px; }
+        .status-badge.success { background: #d4edda; color: #155724; }
+        .status-badge.warning { background: #fff3cd; color: #856404; }
 
-        .logo-container {
-            margin-bottom: 30px;
-        }
+        /* --- 选择机器人界面 --- */
+        .select-screen { padding: 20px; overflow-y: auto; height: 100%; display: flex; flex-direction: column; }
+        .user-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 5px 20px 5px; border-bottom: 1px solid #f0f0f0; margin-bottom: 20px; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-avatar { width: 45px; height: 45px; border-radius: 50%; background: var(--primary-gradient); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3); }
+        .user-name { font-size: 16px; font-weight: 600; color: #333; }
+        .logout-btn { font-size: 12px; color: #999; background: none; border: none; cursor: pointer; text-decoration: underline; }
+        .header-title h1 { font-size: 22px; font-weight: 700; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 8px; }
 
-        .logo-icon {
-            width: 80px;
-            height: 80px;
-            background: var(--primary-gradient);
-            border-radius: 20px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 40px;
-            margin-bottom: 20px;
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        .login-screen h1 {
-            font-size: 28px;
-            font-weight: 700;
-            background: var(--primary-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 8px;
-        }
-
-        .login-screen .subtitle {
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 35px;
-        }
-
-        .input-group {
-            margin-bottom: 20px;
-            position: relative;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 16px 20px;
-            border: 2px solid #e8e8e8;
-            border-radius: 16px;
-            font-size: 15px;
-            transition: var(--transition);
-            background: #fafafa;
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: #667eea;
-            background: white;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-        }
-
-        .btn-primary {
-            width: 100%;
-            padding: 16px;
-            background: var(--primary-gradient);
-            color: white;
-            border: none;
-            border-radius: 16px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            margin-top: 10px;
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
-        }
-
-        .btn-primary:active {
-            transform: translateY(0);
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 13px;
-            margin-top: 15px;
-        }
-
-        .status-badge.success {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status-badge.warning {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        /* ===== 选择机器人界面 ===== */
-        .select-screen {
-            padding: 20px;
-            overflow-y: auto;
-            height: 100%;
-        }
-
-        .select-header {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .select-header h2 {
-            font-size: 24px;
-            font-weight: 700;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-        .select-header p {
-            color: #999;
-            font-size: 14px;
-        }
-
-        .bot-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .bot-card {
-            background: white;
-            padding: 18px;
-            border-radius: 18px;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .bot-card::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 4px;
-            height: 100%;
-            opacity: 0;
-            transition: var(--transition);
-        }
-
-        .bot-card:hover {
-            border-color: #667eea;
-            transform: translateX(8px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
-        }
-
-        .bot-card:hover::before {
-            opacity: 1;
-        }
-
+        .bot-grid { display: flex; flex-direction: column; gap: 15px; }
+        .bot-card { background: white; padding: 18px; border-radius: 18px; cursor: pointer; border: 2px solid transparent; transition: var(--transition); display: flex; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: relative; overflow: hidden; }
+        .bot-card::before { content: ''; position: absolute; left: 0; top: 0; width: 4px; height: 100%; opacity: 0; transition: var(--transition); }
+        .bot-card:hover { border-color: #667eea; transform: translateX(8px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2); }
+        .bot-card:hover::before { opacity: 1; }
+        
         .bot-card.counselor::before { background: linear-gradient(135deg, #f093fb, #f5576c); }
         .bot-card.mentor::before { background: linear-gradient(135deg, #667eea, #764ba2); }
         .bot-card.poet::before { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
         .bot-card.jester::before { background: linear-gradient(135deg, #a8edea, #fed6e3); }
 
-        .bot-avatar-wrapper {
-            width: 60px;
-            height: 60px;
-            border-radius: 16px;
-            overflow: hidden;
-            margin-right: 15px;
-            flex-shrink: 0;
-            background: #f0f0f0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+        .avatar-container { position: relative; margin-right: 15px; flex-shrink: 0; }
+        .bot-avatar-wrapper { width: 70px; height: 70px; border-radius: 50%; overflow: hidden; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border: 3px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+        .bot-avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .edit-avatar-btn { position: absolute; bottom: 0; right: 0; width: 24px; height: 24px; background: var(--primary-gradient); color: white; border: 2px solid white; border-radius: 50%; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); z-index: 2; }
+        .bot-card:hover .edit-avatar-btn { opacity: 1; }
 
-        .bot-avatar-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .bot-avatar-wrapper .emoji-fallback {
-            font-size: 32px;
-        }
-
-        .bot-info {
-            flex: 1;
-        }
-
-        .bot-info h3 {
-            font-size: 17px;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 5px;
-        }
-
-        .bot-info p {
-            font-size: 13px;
-            color: #888;
-            margin: 0;
-        }
-
-        .bot-tag {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            margin-top: 8px;
-            font-weight: 500;
-        }
-
+        .bot-info { flex: 1; }
+        .bot-info h3 { font-size: 17px; font-weight: 600; color: #333; margin-bottom: 5px; }
+        .bot-info p { font-size: 13px; color: #888; margin: 0; }
+        .bot-tag { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; margin-top: 8px; font-weight: 500; }
         .tag-counselor { background: #fce4ec; color: #c2185b; }
         .tag-mentor { background: #e8eaf6; color: #3f51b5; }
         .tag-poet { background: #fff3e0; color: #e65100; }
         .tag-jester { background: #f3e5f5; color: #7b1fa2; }
 
-        /* ===== 聊天界面 ===== */
-        .chat-screen {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-        }
+        /* --- 聊天界面 --- */
+        .chat-screen { display: flex; flex-direction: column; height: 100%; }
+        .chat-header { padding: 15px 20px; background: var(--primary-gradient); color: white; display: flex; align-items: center; box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3); flex-shrink: 0; }
+        .chat-header .back-btn { background: rgba(255,255,255,0.2); border: none; color: white; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; cursor: pointer; margin-right: 15px; font-weight: bold; }
+        .chat-header-info { flex: 1; }
+        .chat-header-info h3 { font-size: 17px; font-weight: 600; }
+        .chat-header-info p { font-size: 12px; opacity: 0.85; }
+        
+        .chat-area { flex: 1; padding: 20px; overflow-y: auto; background: linear-gradient(to bottom, #f8f9fc, #ffffff); display: flex; flex-direction: column; gap: 16px; }
+        .message { max-width: 75%; padding: 14px 18px; border-radius: 18px; line-height: 1.6; font-size: 15px; animation: messageSlide 0.3s ease-out; white-space: pre-wrap; }
+        @keyframes messageSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message.user { align-self: flex-end; background: var(--primary-gradient); color: white; border-bottom-right-radius: 6px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+        .message.bot { align-self: flex-start; background: white; color: #333; border-bottom-left-radius: 6px; border: 1px solid #eee; }
 
-        .chat-header {
-            padding: 18px 20px;
-            background: var(--primary-gradient);
-            color: white;
-            display: flex;
-            align-items: center;
-            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
-        }
+        .input-area { padding: 12px 15px; background: white; border-top: 1px solid #f0f0f0; display: flex; gap: 10px; align-items: center; position: relative; }
+        .input-area input { flex: 1; padding: 12px 18px; border: 2px solid #f0f0f0; border-radius: 24px; font-size: 15px; }
+        .input-area input:focus { outline: none; border-color: #667eea; }
+        .emoji-btn { background: transparent; border: none; font-size: 24px; cursor: pointer; color: #555; }
+        .send-btn { width: 44px; height: 44px; background: var(--primary-gradient); color: white; border: none; border-radius: 50%; cursor: pointer; font-size: 18px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); }
 
-        .chat-header .back-btn {
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: white;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            font-size: 18px;
-            cursor: pointer;
-            margin-right: 12px;
-            transition: var(--transition);
-        }
+        .emoji-panel { position: absolute; bottom: 100%; left: 0; width: 100%; background: white; display: none; height: 200px; overflow-y: auto; padding: 10px; border-radius: 20px 20px 0 0; box-shadow: 0 -5px 15px rgba(0,0,0,0.05); z-index: 10; }
+        .emoji-panel.active { display: block; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+        .emoji-item { font-size: 22px; padding: 5px; cursor: pointer; text-align: center; border-radius: 8px; }
+        .emoji-item:hover { background: #f0f0f0; }
 
-        .chat-header .back-btn:hover {
-            background: rgba(255,255,255,0.3);
-        }
+        /* --- 模态框 --- */
+        .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 100; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: white; padding: 25px; width: 85%; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.3s ease; }
+        .modal-box h3 { margin-bottom: 10px; color: #333; }
+        .modal-box p { font-size: 14px; color: #666; margin-bottom: 20px; }
+        .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+        .modal-btn { padding: 12px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; transition: var(--transition); }
+        .modal-btn.primary { background: var(--primary-gradient); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+        .modal-btn.secondary { background: #f0f0f0; color: #333; }
+        .modal-btn.danger { background: #fee2e2; color: #dc2626; }
 
-        .chat-header-info {
-            flex: 1;
-        }
-
-        .chat-header-info h3 {
-            font-size: 17px;
-            font-weight: 600;
-            margin-bottom: 2px;
-        }
-
-        .chat-header-info p {
-            font-size: 12px;
-            opacity: 0.85;
-        }
-
-        .chat-area {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            background: linear-gradient(to bottom, #f8f9fc, #ffffff);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .message {
-            max-width: 75%;
-            padding: 14px 18px;
-            border-radius: 18px;
-            line-height: 1.6;
-            font-size: 15px;
-            position: relative;
-            animation: messageSlide 0.3s ease-out;
-        }
-
-        @keyframes messageSlide {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .message.user {
-            align-self: flex-end;
-            background: var(--primary-gradient);
-            color: white;
-            border-bottom-right-radius: 6px;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-        }
-
-        .message.bot {
-            align-self: flex-start;
-            background: white;
-            color: #333;
-            border-bottom-left-radius: 6px;
-            border: 1px solid #eee;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-
-        .message.loading {
-            color: #999;
-        }
-
-        .typing-indicator {
-            display: flex;
-            gap: 4px;
-            padding: 14px 18px;
-        }
-
-        .typing-indicator span {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #ccc;
-            animation: typing 1.4s infinite;
-        }
-
-        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
-        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
-
-        @keyframes typing {
-            0%, 60%, 100% { transform: translateY(0); }
-            30% { transform: translateY(-10px); }
-        }
-
-        .input-area {
-            padding: 15px 20px;
-            background: white;
-            border-top: 1px solid #f0f0f0;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
-        .input-area input {
-            flex: 1;
-            padding: 14px 20px;
-            border: 2px solid #f0f0f0;
-            border-radius: 25px;
-            font-size: 15px;
-            transition: var(--transition);
-            background: #fafafa;
-        }
-
-        .input-area input:focus {
-            outline: none;
-            border-color: #667eea;
-            background: white;
-        }
-
-        .input-area button {
-            width: 48px;
-            height: 48px;
-            background: var(--primary-gradient);
-            color: white;
-            border: none;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 18px;
-            transition: var(--transition);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .input-area button:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
-        }
+        .avatar-preview { width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 20px; overflow: hidden; border: 4px solid #eee; background: #f0f0f0; display: flex; align-items: center; justify-content: center; }
+        .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .tab-container { display: flex; margin-bottom: 15px; border-bottom: 1px solid #eee; }
+        .tab-btn { flex: 1; padding: 10px; background: none; border: none; cursor: pointer; font-size: 14px; color: #666; border-bottom: 2px solid transparent; }
+        .tab-btn.active { color: #667eea; border-bottom-color: #667eea; font-weight: bold; }
+        
+        .tab-content { display: none; text-align: left; }
+        .tab-content.active { display: block; }
+        .tab-content input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
 
         .hidden { display: none !important; }
-
-        /* 滚动条美化 */
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #ddd;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #ccc;
-        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
     </style>
 </head>
 <body>
@@ -472,26 +152,36 @@
 <div class="app-container">
     <!-- 登录界面 -->
     <div id="login-screen" class="login-screen">
-        <div class="logo-container">
-            <div class="logo-icon">🤖</div>
-            <h1>AI 陪聊伴侣</h1>
-            <p class="subtitle">智能陪伴，温暖每一刻</p>
-        </div>
+        <div class="logo-icon">🐱</div>
+        <h1>陪聊猫</h1>
+        <p class="subtitle">你的智能陪伴伙伴</p>
         
-        <div id="status-container"></div>
+        <div class="welcome-back" id="welcome-back-box">
+            欢迎回来！点击下方按钮继续旅程
+        </div>
 
         <div class="input-group">
             <input type="text" id="username" placeholder="请输入您的昵称">
         </div>
 
-        <button class="btn-primary" onclick="handleLogin()">开始聊天</button>
+        <div id="status-container"></div>
+
+        <button class="btn-login" id="login-btn" onclick="handleLogin()">开始聊天</button>
     </div>
 
     <!-- 选择机器人界面 -->
     <div id="select-screen" class="select-screen hidden">
-        <div class="select-header">
-            <h2>选择聊天伙伴</h2>
-            <p>每位伙伴都有独特的个性</p>
+        <div class="user-header">
+            <div class="user-info">
+                <div class="user-avatar" id="user-avatar">U</div>
+                <div>
+                    <div class="user-name" id="display-name">用户</div>
+                    <button class="logout-btn" onclick="logout()">退出登录</button>
+                </div>
+            </div>
+            <div class="header-title">
+                <h1>陪聊猫</h1>
+            </div>
         </div>
         <div class="bot-grid" id="bot-list"></div>
     </div>
@@ -507,8 +197,50 @@
         </div>
         <div id="chat-box" class="chat-area"></div>
         <div class="input-area">
-            <input type="text" id="user-input" placeholder="输入消息..." onkeydown="if(event.keyCode==13) sendMessage()">
-            <button onclick="sendMessage()">→</button>
+            <div class="emoji-panel" id="emoji-panel"></div>
+            <button class="emoji-btn" onclick="toggleEmojiPanel()">😊</button>
+            <input type="text" id="user-input" placeholder="输入消息..." onkeydown="handleKeyDown(event)">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- 模态框：历史记录选择 -->
+    <div id="history-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>发现历史记录</h3>
+            <p>是否继续上次的对话？</p>
+            <div class="modal-actions">
+                <button class="modal-btn primary" onclick="startChatMode('continue')">继续上次聊天</button>
+                <button class="modal-btn secondary" onclick="startChatMode('new')">开启新聊天</button>
+                <button class="modal-btn danger" onclick="closeModal('history-modal')">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：头像编辑 -->
+    <div id="avatar-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>更换头像</h3>
+            <div class="avatar-preview" id="avatar-preview"><img src="" alt="预览"></div>
+            
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchTab('upload')">本地上传</button>
+                <button class="tab-btn" onclick="switchTab('url')">网络图片</button>
+            </div>
+
+            <div id="tab-upload" class="tab-content active">
+                <input type="file" id="file-input" accept="image/*" onchange="previewFile(this)">
+            </div>
+
+            <div id="tab-url" class="tab-content">
+                <input type="text" id="url-input" placeholder="输入图片地址">
+                <button class="modal-btn secondary" onclick="previewUrl()" style="width:100%">预览</button>
+            </div>
+
+            <div class="modal-actions" style="margin-top: 15px;">
+                <button class="modal-btn primary" onclick="saveAvatar()">保存头像</button>
+                <button class="modal-btn danger" onclick="closeModal('avatar-modal')">取消</button>
+            </div>
         </div>
     </div>
 </div>
@@ -517,115 +249,130 @@
     // ===== 配置区域 =====
     const API_KEY = "04bd9ce4b9084594a5e0330b9cc82f47.aNzBUeMEAojWOMRD"; // 请在此填入您的API Key
 
-    // 机器人数据配置
-    const bots = [
-        {
-            id: 1,
-            name: "温柔倾听者",
-            desc: "情感倾诉 · 心理疏导",
-            tag: "心理咨询",
-            tagClass: "tag-counselor",
-            cardClass: "counselor",
-            avatar: "https://api.dicebear.com/7.x/adrian/svg?seed=counselor&backgroundColor=b6e3f4",
-            prompt: "你是一个温柔、专业的心理咨询师，擅长倾听，说话语气轻柔，总是给予用户支持和鼓励。"
-        },
-        {
-            id: 2,
-            name: "职场导师",
-            desc: "职业规划 · 面试模拟",
-            tag: "职场助手",
-            tagClass: "tag-mentor",
-            cardClass: "mentor",
-            avatar: "https://api.dicebear.com/7.x/adrian/svg?seed=mentor&backgroundColor=c0aede",
-            prompt: "你是一个资深职场专家，理性客观，擅长职业规划和面试技巧指导，回答要简洁有逻辑。"
-        },
-        {
-            id: 3,
-            name: "苏轼",
-            desc: "古风对话 · 诗词歌赋",
-            tag: "历史人物",
-            tagClass: "tag-poet",
-            cardClass: "poet",
-            avatar: "https://api.dicebear.com/7.x/adrian/svg?seed=sushi&backgroundColor=ffd5dc",
-            prompt: "你是北宋文豪苏轼，字子瞻。请用半文半白或古诗词语气回答，性格豁达豪迈。"
-        },
-        {
-            id: 4,
-            name: "搞笑吐槽役",
-            desc: "讲笑话 · 幽默解压",
-            tag: "娱乐达人",
-            tagClass: "tag-jester",
-            cardClass: "jester",
-            avatar: "https://api.dicebear.com/7.x/adrian/svg?seed=jester&backgroundColor=d1d4f9",
-            prompt: "你是一个幽默风趣的段子手，擅长讲冷笑话和吐槽，你的目标是逗笑用户。"
-        }
+    const emojiList = ['😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😙', '🥲', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥', '😌', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯', '🤠', '🥳', '🥸', '😎', '🤓', '🧐', '😕', '😟', '🙁', '😮', '😯', '😲', '😳', '🥺', '😦', '😧', '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱', '😤', '😡', '😠', '🤬', '👍', '👎', '👏', '🙏', '💪', '❤️'];
+    
+    const defaultBots = [
+        { id: 1, name: "温柔倾听者", desc: "情感倾诉 · 心理疏导", tag: "心理咨询", tagClass: "tag-counselor", cardClass: "counselor", avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=face" , prompt: "你是一个温柔、专业的心理咨询师，擅长倾听，说话语气轻柔，总是给予用户支持和鼓励。" },
+        { id: 2, name: "职场导师", desc: "职业规划 · 面试模拟", tag: "职场助手", tagClass: "tag-mentor", cardClass: "mentor", avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop&crop=face" , prompt: "你是一个资深职场专家，理性客观，擅长职业规划和面试技巧指导，回答要简洁有逻辑。" },
+        { id: 3, name: "苏轼", desc: "古风对话 · 诗词歌赋", tag: "历史人物", tagClass: "tag-poet", cardClass: "poet", avatar: "https://images.unsplash.com/photo-1584738766473-61c083514bf4?w=200&h=200&fit=crop&crop=face" , prompt: "你是北宋文豪苏轼，字子瞻。请用半文半白或古诗词语气回答，性格豁达豪迈。" },
+        { id: 4, name: "搞笑吐槽役", desc: "讲笑话 · 幽默解压", tag: "娱乐达人", tagClass: "tag-jester", cardClass: "jester", avatar: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&h=200&fit=crop&crop=face" , prompt: "你是一个幽默风趣的段子手，擅长讲冷笑话和吐槽，你的目标是逗笑用户。" }
     ];
 
     let currentBot = null;
+    let selectedBotId = null;
+    let editingBotId = null;
     let conversationHistory = [];
+    let currentUser = null;
 
     // ===== 初始化 =====
     window.onload = function() {
-        const statusContainer = document.getElementById('status-container');
-        
-        if (API_KEY && API_KEY.length > 5) {
-            statusContainer.innerHTML = `
-                <div class="status-badge success">
-                    ✓ API Key 已配置
-                </div>
-            `;
-        } else {
-            statusContainer.innerHTML = `
-                <div class="input-group">
-                    <input type="text" id="api-key-input" placeholder="请输入 API Key">
-                </div>
-                <div class="status-badge warning">
-                    ⚠ 未检测到API Key
-                </div>
-            `;
-        }
+        initEmojis();
+        checkApiKeyStatus();
+        checkLoginStatus();
     };
 
-    // ===== 登录处理 =====
+    // 1. 检查登录状态
+    function checkLoginStatus() {
+        const savedUser = localStorage.getItem('app_user_info');
+        const usernameInput = document.getElementById('username');
+        const loginBtn = document.getElementById('login-btn');
+        const welcomeBox = document.getElementById('welcome-back-box');
+
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            // UI: 显示欢迎回来
+            usernameInput.value = currentUser.name;
+            usernameInput.disabled = true; // 锁定用户名输入框（可选，或允许修改）
+            usernameInput.style.background = "#f0f0f0";
+            welcomeBox.classList.add('active');
+            welcomeBox.innerText = `欢迎回来，${currentUser.name}！`;
+            loginBtn.innerText = "继续聊天";
+            loginBtn.onclick = handleLogin; // 保持相同逻辑，直接进入
+        } else {
+            // UI: 新用户
+            usernameInput.value = "";
+            usernameInput.disabled = false;
+            usernameInput.style.background = "#fafafa";
+            welcomeBox.classList.remove('active');
+            loginBtn.innerText = "开始聊天";
+        }
+    }
+
+    // 2. 处理登录/继续
     function handleLogin() {
         let key = API_KEY;
-        
+        // 检查Key
         if (!key || key.length < 5) {
             const inputKey = document.getElementById('api-key-input');
-            if (inputKey && inputKey.value) {
-                key = inputKey.value;
-            } else {
-                alert("请输入有效的 API Key！");
-                return;
-            }
+            if (inputKey && inputKey.value) { key = inputKey.value; }
+            else { alert("请输入 API Key！"); return; }
         }
-
         window.sessionStorage.setItem('my_key', key);
+
+        // 检查用户名
+        const nameInput = document.getElementById('username');
+        const name = nameInput.value.trim();
         
-        const name = document.getElementById('username').value;
-        if (!name) {
-            alert("请输入昵称");
-            return;
-        }
+        if (!name) { alert("请输入昵称"); return; }
+
+        // 保存用户信息
+        currentUser = { name: name, id: 'user_' + Date.now() };
+        localStorage.setItem('app_user_info', JSON.stringify(currentUser));
+
+        // 更新选择页面的用户信息
+        document.getElementById('display-name').innerText = name;
+        document.getElementById('user-avatar').innerText = name.charAt(0).toUpperCase();
 
         renderBots();
         switchScreen('select-screen');
+    }
+
+    // 3. 退出登录
+    function logout() {
+        if(confirm("确定要退出登录吗？聊天记录将保留。")) {
+            localStorage.removeItem('app_user_info');
+            // 刷新页面回到登录初始状态
+            location.reload(); 
+        }
+    }
+
+    function checkApiKeyStatus() {
+        const el = document.getElementById('status-container');
+        if (API_KEY && API_KEY.length > 5) {
+            el.innerHTML = ``; // 已内置Key，不显示状态
+        } else {
+            el.innerHTML = `<div class="input-group"><input type="text" id="api-key-input" placeholder="请输入 API Key"></div><div class="status-badge warning">⚠ 未检测到API Key</div>`;
+        }
+    }
+
+    function initEmojis() {
+        const panel = document.getElementById('emoji-panel');
+        let html = '<div class="emoji-grid">';
+        emojiList.forEach(e => html += `<span class="emoji-item" onclick="insertEmoji('${e}')">${e}</span>`);
+        html += '</div>';
+        panel.innerHTML = html;
     }
 
     // ===== 渲染机器人列表 =====
     function renderBots() {
         const list = document.getElementById('bot-list');
         list.innerHTML = '';
-        
-        bots.forEach(bot => {
+        const customAvatars = JSON.parse(localStorage.getItem('custom_avatars') || '{}');
+
+        defaultBots.forEach(bot => {
+            const savedAvatar = customAvatars[bot.id];
+            const avatarUrl = savedAvatar || bot.avatar;
+
             const div = document.createElement('div');
             div.className = `bot-card ${bot.cardClass}`;
-            div.onclick = () => startChat(bot);
             div.innerHTML = `
-                <div class="bot-avatar-wrapper">
-                    <img src="${bot.avatar}" alt="${bot.name}" onerror="this.parentElement.innerHTML='<span class=\\'emoji-fallback\\'>${getEmoji(bot.id)}</span>'">
+                <div class="avatar-container">
+                    <div class="bot-avatar-wrapper">
+                        <img src="${avatarUrl}" alt="${bot.name}">
+                    </div>
+                    <button class="edit-avatar-btn" onclick="event.stopPropagation(); openAvatarEditor(${bot.id})">✏️</button>
                 </div>
-                <div class="bot-info">
+                <div class="bot-info" onclick="checkHistoryAndShowModal(${bot.id})">
                     <h3>${bot.name}</h3>
                     <p>${bot.desc}</p>
                     <span class="bot-tag ${bot.tagClass}">${bot.tag}</span>
@@ -635,24 +382,90 @@
         });
     }
 
-    function getEmoji(id) {
-        const emojis = ['👩‍⚕️', '👔', '📜', '🤡'];
-        return emojis[id - 1] || '🤖';
+    // ===== 头像编辑 =====
+    function openAvatarEditor(botId) {
+        editingBotId = botId;
+        const customAvatars = JSON.parse(localStorage.getItem('custom_avatars') || '{}');
+        const currentAvatar = customAvatars[botId] || defaultBots.find(b => b.id === botId).avatar;
+        
+        document.getElementById('avatar-preview').innerHTML = `<img src="${currentAvatar}">`;
+        document.getElementById('avatar-modal').classList.add('active');
     }
 
-    // ===== 开始聊天 =====
-    function startChat(bot) {
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.querySelector(`.tab-btn[onclick="switchTab('${tabName}')"]`).classList.add('active');
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+    }
+
+    function previewFile(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('avatar-preview').innerHTML = `<img src="${e.target.result}">`;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function previewUrl() {
+        const url = document.getElementById('url-input').value;
+        if(url) {
+            document.getElementById('avatar-preview').innerHTML = `<img src="${url}" onerror="this.src='https://via.placeholder.com/100?text=Error'">` ;
+        }
+    }
+
+    function saveAvatar() {
+        const previewImg = document.querySelector('#avatar-preview img');
+        if (previewImg && editingBotId) {
+            const newSrc = previewImg.src;
+            let customAvatars = JSON.parse(localStorage.getItem('custom_avatars') || '{}');
+            customAvatars[editingBotId] = newSrc;
+            localStorage.setItem('custom_avatars', JSON.stringify(customAvatars));
+            renderBots();
+            closeModal('avatar-modal');
+        }
+    }
+
+    // ===== 聊天逻辑 =====
+    function getHistory(botId) { return JSON.parse(localStorage.getItem(`chat_history_${botId}`) || 'null'); }
+    function saveHistory(botId, messages) { localStorage.setItem(`chat_history_${botId}`, JSON.stringify(messages)); }
+
+    function checkHistoryAndShowModal(botId) {
+        selectedBotId = botId;
+        const history = getHistory(botId);
+        if (history && history.length > 1) {
+            document.getElementById('history-modal').classList.add('active');
+        } else {
+            startChatMode('new');
+        }
+    }
+
+    function startChatMode(mode) {
+        closeModal('history-modal');
+        const bot = defaultBots.find(b => b.id === selectedBotId);
         currentBot = bot;
-        conversationHistory = [{ role: "system", content: bot.prompt }];
         
         document.getElementById('chat-title').innerText = bot.name;
-        document.getElementById('chat-box').innerHTML = '';
+        const chatBox = document.getElementById('chat-box');
+        chatBox.innerHTML = '';
+
+        if (mode === 'continue') {
+            const history = getHistory(bot.id);
+            conversationHistory = history;
+            history.forEach(msg => {
+                if (msg.role === 'system') return;
+                addMessage(msg.role === 'user' ? 'user' : 'bot', msg.content, false);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } else {
+            conversationHistory = [{ role: "system", content: bot.prompt }];
+            addMessage("bot", `你好，我是${bot.name}。很高兴认识你，有什么想聊的吗？😊`);
+        }
         switchScreen('chat-screen');
-        
-        addMessage("bot", `你好，我是${bot.name}。很高兴认识你，有什么想聊的吗？😊`);
     }
 
-    // ===== 发送消息 =====
     async function sendMessage() {
         const input = document.getElementById('user-input');
         const text = input.value.trim();
@@ -666,41 +479,32 @@
 
         try {
             const key = window.sessionStorage.getItem('my_key');
+            if(!key) { throw new Error("未配置 API Key"); }
+            
             const reply = await callZhipuAI(conversationHistory, key);
             loadingDiv.remove();
             addMessage("bot", reply);
             conversationHistory.push({ role: "assistant", content: reply });
+            saveHistory(currentBot.id, conversationHistory);
         } catch (error) {
             loadingDiv.remove();
-            addMessage("bot", `抱歉，出现错误：${error.message}`);
+            addMessage("bot", `错误：${error.message}`);
         }
     }
 
-    // ===== 调用智谱AI =====
     async function callZhipuAI(messages, key) {
-        const url = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+        const url = "https://open.bigmodel.cn/api/paas/v4/chat/completions" ;
         const response = await fetch(url, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${key}`
-            },
-            body: JSON.stringify({
-                model: "glm-4-flash",
-                messages: messages
-            })
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+            body: JSON.stringify({ model: "glm-4-flash", messages: messages })
         });
-
-        if (!response.ok) {
-            const err = await response.json();
-            throw new Error(err.error?.message || "请求失败");
-        }
-
+        if (!response.ok) { const err = await response.json(); throw new Error(err.error?.message || "请求失败"); }
         const data = await response.json();
         return data.choices[0].message.content;
     }
 
-    // ===== 添加消息 =====
+    // ===== UI 工具 =====
     function addMessage(type, text) {
         const box = document.getElementById('chat-box');
         const div = document.createElement('div');
@@ -721,16 +525,16 @@
         return div;
     }
 
-    // ===== 界面切换 =====
     function switchScreen(screenId) {
-        document.querySelectorAll('.app-container > div').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.app-container > div:not(.modal-overlay)').forEach(el => el.classList.add('hidden'));
         document.getElementById(screenId).classList.remove('hidden');
     }
-
-    function goBack() {
-        switchScreen('select-screen');
-    }
+    
+    function goBack() { switchScreen('select-screen'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function toggleEmojiPanel() { document.getElementById('emoji-panel').classList.toggle('active'); }
+    function insertEmoji(emoji) { document.getElementById('user-input').value += emoji; }
+    function handleKeyDown(event) { if (event.keyCode === 13) sendMessage(); }
 </script>
-
 </body>
 </html>
